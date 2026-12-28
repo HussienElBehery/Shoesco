@@ -6,6 +6,7 @@ export type CatalogFilters = {
   query: string;
   category: ProductCategory | "All";
   gender: ProductGender | "All";
+  color: string;
   size: string;
   availability: "all" | "available" | "sold-out";
   minPrice: number | null;
@@ -17,12 +18,51 @@ export const defaultCatalogFilters: CatalogFilters = {
   query: "",
   category: "All",
   gender: "All",
+  color: "",
   size: "",
   availability: "all",
   minPrice: null,
   maxPrice: null,
   sort: "featured",
 };
+
+// Only correct confirmed, whole color labels. Other names may be intentional.
+const colorAliases = new Map([
+  ["Wite", "White"],
+  ["Wite Cement", "White Cement"],
+  ["Black White", "Black & White"],
+  ["Black-White", "Black & White"],
+  ["White Black", "White & Black"],
+  ["White-Black", "White & Black"],
+  ["Grey-White", "Grey & White"],
+]);
+
+function colorLabel(value: string) {
+  if (!/[\p{L}\p{N}]/u.test(value)) return "";
+  const label = value
+    .replace(/[\s_]+/g, " ")
+    .replace(/\s*[&/]\s*|\s+[-–—]\s+/g, " & ")
+    .trim()
+    .toLowerCase()
+    .replace(/\p{L}+/gu, (word) => word[0].toUpperCase() + word.slice(1));
+  return colorAliases.get(label) ?? label;
+}
+
+function productColorLabels(product: Product) {
+  if (product.category === "Shoe Care") return [];
+  return product.colors.map(colorLabel).filter(Boolean);
+}
+
+export function catalogColors(products: Product[], labels?: string[]) {
+  const colors = new Set(products.flatMap(productColorLabels));
+  if (labels) return labels.filter((label) => colors.has(label));
+  return [...colors].sort((a, b) => a.localeCompare(b, "en"));
+}
+
+export function matchesColor(product: Product, color: string) {
+  const label = colorLabel(color);
+  return !label || productColorLabels(product).includes(label);
+}
 
 export function parseCatalogFilters(params: URLSearchParams): CatalogFilters {
   const category = params.get("category");
@@ -41,6 +81,7 @@ export function parseCatalogFilters(params: URLSearchParams): CatalogFilters {
         ? category
         : "All",
     gender: gender === "Men" || gender === "Women" ? gender : "All",
+    color: category === "Shoe Care" ? "" : colorLabel(params.get("color") ?? ""),
     size: params.get("size") ?? "",
     availability:
       availability === "available" || availability === "sold-out"
@@ -60,6 +101,7 @@ export function serializeCatalogFilters(filters: CatalogFilters) {
   if (filters.query) params.set("q", filters.query);
   if (filters.category !== "All") params.set("category", filters.category);
   if (filters.gender !== "All") params.set("gender", filters.gender);
+  if (filters.color) params.set("color", filters.color);
   if (filters.size) params.set("size", filters.size);
   if (filters.availability !== "all") {
     params.set("availability", filters.availability);
@@ -75,21 +117,28 @@ export function filterAndSortProducts(
   filters: CatalogFilters,
 ) {
   const query = filters.query.trim().toLowerCase();
+  const colorQuery = colorLabel(query).toLowerCase();
   const filtered = products.filter((product) => {
     const available = product.sizes.some((size) => size.available);
     const searchable = [
       product.name,
       product.shortDescription,
       product.description,
-      product.colors.join(" "),
       product.merchandisingLabel,
     ]
       .join(" ")
       .toLowerCase();
+    const matchesQuery =
+      !query ||
+      searchable.includes(query) ||
+      (colorQuery !== "" && productColorLabels(product).some((label) =>
+        label.toLowerCase().includes(colorQuery),
+      ));
     return (
-      (!query || searchable.includes(query)) &&
+      matchesQuery &&
       (filters.category === "All" || product.category === filters.category) &&
       (filters.gender === "All" || product.gender === filters.gender) &&
+      matchesColor(product, filters.color) &&
       (!filters.size ||
         product.sizes.some(
           (size) => size.size === filters.size && size.available,

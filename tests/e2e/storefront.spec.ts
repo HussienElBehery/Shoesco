@@ -59,6 +59,27 @@ test("filters products and opens quick preview", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Added to cart" })).toHaveCount(1);
 });
 
+test("clears and hides the color filter for Shoe Care", async ({ page, isMobile }) => {
+  await page.route("**/api/analytics", (route) => route.fulfill({ status: 204 }));
+  await page.goto("/products?color=bLaCk", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("searchbox")).toBeEnabled({ timeout: 15000 });
+  if (isMobile) await page.getByRole("button", { name: /^Filters/ }).click();
+
+  const color = page.getByRole("combobox", { name: "Color" });
+  await expect(color).toHaveValue("Black");
+  expect(await color.locator("option").allTextContents()).not.toContain(".");
+  await page.getByRole("button", { name: "Shoe Care", exact: true }).click();
+  await expect(color).toHaveCount(0);
+  await expect(page).toHaveURL(/\/products\?category=Shoe\+Care$/);
+  await page.getByRole("button", { name: "Running", exact: true }).click();
+  await expect(color).toHaveValue("");
+  const panel = isMobile ? page.getByRole("dialog") : page.locator("#catalog");
+  const clear = panel.getByRole("button", { name: "Clear filters" });
+  await clear.click();
+  await expect(clear).toBeDisabled();
+  await expect(page).toHaveURL(/\/products$/);
+});
+
 test("shows only customer-facing gender filters", async ({ page }) => {
   await page.goto("/products", { waitUntil: "domcontentloaded" });
   await expect(page.getByPlaceholder("Search products, colors, or collections")).toBeEnabled({
