@@ -197,7 +197,7 @@ export function ProductCatalog({ products }: { products: Product[] }) {
       </div>
 
       {filteredProducts.length ? (
-        <ProductGrid className="mt-8" onQuickView={setQuickView} products={filteredProducts} />
+        <ProductGrid className="mt-8 lg:grid-cols-3" onQuickView={setQuickView} products={filteredProducts} />
       ) : (
         <div className="mt-8 rounded-[1.75rem] border border-[#2a2e36] bg-[#181b21] px-6 py-16 text-center">
           <h2 className="text-xl font-semibold">No matching products found</h2>

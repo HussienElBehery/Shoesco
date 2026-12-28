@@ -30,9 +30,9 @@ export function ProductQuickView({
           <p className="mt-7 editorial-label text-[#c6ff3a]">
             {product.category} / {formatGender(product.gender)}
           </p>
-          <div className="mt-2 flex items-start justify-between gap-5">
-            <h2 className="text-3xl font-semibold tracking-tight">{product.name}</h2>
-            <strong className="shrink-0">{formatPrice(product.price, product.currency)}</strong>
+          <div className="mt-2 flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <h2 className="min-w-0 flex-1 text-3xl font-semibold tracking-tight">{product.name}</h2>
+            <strong className="ml-auto max-w-full shrink-0 text-right tabular-nums [overflow-wrap:anywhere]">{formatPrice(product.price, product.currency)}</strong>
           </div>
           <p className="mt-4 leading-7 text-neutral-500">{product.shortDescription}</p>
           <div className="mt-5 grid grid-cols-2 gap-3">

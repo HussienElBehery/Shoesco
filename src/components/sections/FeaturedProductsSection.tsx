@@ -29,7 +29,7 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
             <ArrowIcon className="h-4 w-4" />
           </Link>
         </div>
-        <ProductGrid className="mt-10 gap-y-8 lg:grid-cols-4" products={products} />
+        <ProductGrid className="mt-10 gap-y-8 lg:grid-cols-2 xl:grid-cols-4" products={products} />
       </Container>
     </section>
   );

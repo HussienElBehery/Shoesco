@@ -50,12 +50,12 @@ export function HeroSection({
                   product={product}
                   sizes="(min-width: 1024px) 55vw, 100vw"
                 />
-                <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 rounded-2xl bg-[#0f1115]/90 px-5 py-4 text-[#f4f1ea] backdrop-blur sm:inset-x-7 sm:bottom-7">
-                  <div>
+                <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 rounded-2xl bg-[#0f1115]/90 px-5 py-4 text-[#f4f1ea] backdrop-blur sm:inset-x-7 sm:bottom-7">
+                  <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#c6ff3a]">Featured pair</p>
                     <p className="mt-1 font-semibold">{product.name}</p>
                   </div>
-                  <p className="shrink-0 text-sm font-semibold">{formatPrice(product.price, product.currency)}</p>
+                  <p className="ml-auto max-w-full shrink-0 text-right text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">{formatPrice(product.price, product.currency)}</p>
                 </div>
               </Link>
             ) : (

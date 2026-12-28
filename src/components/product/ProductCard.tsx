@@ -65,8 +65,8 @@ export function ProductCard({ product, onQuickView, priority = false }: ProductC
       </div>
 
       <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
+          <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c6ff3a]">
               {product.category} / {formatGender(product.gender)}
             </p>
@@ -74,7 +74,7 @@ export function ProductCard({ product, onQuickView, priority = false }: ProductC
               <Link href={href}>{product.name}</Link>
             </h2>
           </div>
-          <p className="shrink-0 text-sm font-semibold">
+          <p className="ml-auto max-w-full shrink-0 text-right text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">
             {formatPrice(product.price, product.currency)}
           </p>
         </div>

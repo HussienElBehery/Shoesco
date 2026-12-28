@@ -20,7 +20,7 @@ export function ProductGrid({ products, className, onQuickView }: ProductGridPro
   return (
     <div
       className={cn(
-        "grid min-w-0 gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3",
+        "grid min-w-0 gap-x-6 gap-y-14 sm:grid-cols-2",
         className,
       )}
     >
